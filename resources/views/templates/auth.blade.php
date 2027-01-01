@@ -70,6 +70,7 @@
     </div>
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/vendors/sweetalert2/sweetalert2.all.min.js') }}"></script>
+    <script src="https://www.google.com/recaptcha/api.js?hl=id" async defer></script>
     <script>
         document.querySelectorAll('.toggle-password').forEach((btn) => {
             btn.addEventListener('click', () => {

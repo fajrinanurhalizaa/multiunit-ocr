@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\Recaptcha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -23,10 +24,12 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'g-recaptcha-response' => ['required', new Recaptcha],
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
+            'g-recaptcha-response.required' => 'Silakan centang verifikasi "Saya bukan robot" terlebih dahulu.',
         ]);
 
         $user = User::where('email', $credentials['email'])->first();
@@ -62,6 +65,7 @@ class AuthController extends Controller
             'nama_lengkap' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email', 'max:100', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'g-recaptcha-response' => ['required', new Recaptcha],
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.max' => 'Nama lengkap maksimal 150 karakter.',
@@ -71,6 +75,7 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'g-recaptcha-response.required' => 'Silakan centang verifikasi "Saya bukan robot" terlebih dahulu.',
         ]);
 
         $user = User::create([
@@ -197,9 +202,11 @@ class AuthController extends Controller
     {
         $request->validate([
             'email' => ['required', 'email'],
+            'g-recaptcha-response' => ['required', new Recaptcha],
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
+            'g-recaptcha-response.required' => 'Silakan centang verifikasi "Saya bukan robot" terlebih dahulu.',
         ]);
 
         $status = Password::sendResetLink($request->only('email'));

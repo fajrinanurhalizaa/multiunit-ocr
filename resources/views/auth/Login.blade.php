@@ -44,7 +44,10 @@
                                     class="font-bold">Daftar</a></p>
                             <p class="mb-0"><a class="font-bold" href="{{ route('forgot-password') }}">Lupa Password?</a></p>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-block btn-lg shadow-lg mt-5 d-inline-flex align-items-center justify-content-center gap-2 btn-auth-submit" data-loading-text="Loading...">
+                        <div class="d-flex justify-content-center my-3">
+                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg shadow-lg mt-2 d-inline-flex align-items-center justify-content-center gap-2 btn-auth-submit" data-loading-text="Loading...">
                             <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                             <span class="btn-text">Masuk</span>
                         </button>
