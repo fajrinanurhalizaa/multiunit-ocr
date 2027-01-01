@@ -103,14 +103,112 @@ let optionsIndonesia = {
 
 
 
-var chartProfileVisit = new ApexCharts(document.querySelector("#chart-profile-visit"), optionsProfileVisit);
-var chartVisitorsProfile = new ApexCharts(document.getElementById('chart-visitors-profile'), optionsVisitorsProfile)
-var chartEurope = new ApexCharts(document.querySelector("#chart-europe"), optionsEurope);
-var chartAmerica = new ApexCharts(document.querySelector("#chart-america"), optionsAmerica);
-var chartIndonesia = new ApexCharts(document.querySelector("#chart-indonesia"), optionsIndonesia);
+var elVisitorArea = document.querySelector("#chart-visitor-area");
+if (elVisitorArea) {
+	var initialChart = { labels: [], data: [], total: 0 };
+	if (elVisitorArea.dataset.initial) {
+		try {
+			initialChart = JSON.parse(elVisitorArea.dataset.initial);
+		} catch (e) {}
+	}
 
-chartIndonesia.render();
-chartAmerica.render();
-chartEurope.render();
-chartProfileVisit.render();
-chartVisitorsProfile.render()
+	var visitorAreaOptions = {
+		series: [{
+			name: 'Pengunjung',
+			data: initialChart.data || []
+		}],
+		chart: {
+			height: 280,
+			type: 'area',
+			toolbar: { show: false },
+			zoom: { enabled: false }
+		},
+		colors: ['#3b9a6d'],
+		stroke: {
+			curve: 'smooth',
+			width: 2.5
+		},
+		fill: {
+			type: 'gradient',
+			gradient: {
+				shadeIntensity: 1,
+				opacityFrom: 0.42,
+				opacityTo: 0.04,
+				stops: [0, 95, 100]
+			}
+		},
+		dataLabels: { enabled: false },
+		grid: {
+			borderColor: '#edf2f7',
+			strokeDashArray: 4
+		},
+		xaxis: {
+			categories: initialChart.labels || [],
+			axisBorder: { show: false },
+			axisTicks: { show: false }
+		},
+		yaxis: {
+			min: 0,
+			forceNiceScale: true,
+			labels: {
+				formatter: function (val) {
+					return Math.floor(val);
+				}
+			}
+		},
+		tooltip: {
+			y: {
+				formatter: function (val) {
+					return val + ' pengunjung';
+				}
+			}
+		}
+	};
+
+	var visitorChart = new ApexCharts(elVisitorArea, visitorAreaOptions);
+	visitorChart.render();
+
+	var rangeSelect = document.getElementById('visitorRangeSelect');
+	var periodTotalEl = document.getElementById('visitorPeriodTotal');
+	var baseUrl = elVisitorArea.dataset.url;
+
+	if (rangeSelect) {
+		rangeSelect.addEventListener('change', function () {
+			var range = rangeSelect.value;
+
+			fetch(baseUrl + '?range=' + encodeURIComponent(range), {
+				headers: { 'X-Requested-With': 'XMLHttpRequest' }
+			})
+				.then(function (res) { return res.json(); })
+				.then(function (payload) {
+					visitorChart.updateOptions({
+						xaxis: { categories: payload.labels || [] }
+					});
+					visitorChart.updateSeries([{
+						name: 'Pengunjung',
+						data: payload.data || []
+					}]);
+					if (periodTotalEl) {
+						periodTotalEl.textContent = Number(payload.total || 0).toLocaleString('id-ID');
+					}
+				})
+				.catch(function () {});
+		});
+	}
+}
+var elVisitorsProfile = document.getElementById('chart-visitors-profile');
+if (elVisitorsProfile) {
+	new ApexCharts(elVisitorsProfile, optionsVisitorsProfile).render();
+}
+var elEurope = document.querySelector("#chart-europe");
+if (elEurope) {
+	new ApexCharts(elEurope, optionsEurope).render();
+}
+var elAmerica = document.querySelector("#chart-america");
+if (elAmerica) {
+	new ApexCharts(elAmerica, optionsAmerica).render();
+}
+var elIndonesia = document.querySelector("#chart-indonesia");
+if (elIndonesia) {
+	new ApexCharts(elIndonesia, optionsIndonesia).render();
+}

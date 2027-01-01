@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('dokumen_pendaftaran', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('calon_santri_id')->constrained('calon_santri')->cascadeOnDelete();
+            $table->enum('jenis_dokumen', [
+                'ijazah',
+                'kartu_keluarga',
+                'akta_kelahiran',
+                'sertifikat',
+            ])->index();
+            $table->string('file_path', 255);
+            $table->string('file_mime', 50);
+            $table->unsignedInteger('file_size_kb');
+            $table->enum('status_dokumen', ['pending', 'valid', 'revisi'])->default('pending')->index();
+            $table->text('catatan_dokumen')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('dokumen_pendaftaran');
+    }
+};
+

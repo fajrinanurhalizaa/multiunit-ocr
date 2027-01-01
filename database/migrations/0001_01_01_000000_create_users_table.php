@@ -12,11 +12,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+            $table->uuid('id')->primary();
+            $table->string('nama_lengkap', 150);
+            $table->string('email', 100)->unique();
+            $table->string('no_hp', 20)->nullable();
+            $table->string('password')->nullable();
+            $table->string('google_id', 100)->nullable()->unique();
+            $table->string('avatar')->nullable();
+            $table->enum('role', ['santri', 'petugas_unit', 'admin_yayasan'])->default('santri')->index();
+            $table->uuid('unit_id')->nullable()->index();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
             $table->rememberToken();
             $table->timestamps();
         });
@@ -29,7 +34,7 @@ return new class extends Migration
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
+            $table->foreignUuid('user_id')->nullable()->index();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->longText('payload');
