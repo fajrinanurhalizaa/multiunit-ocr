@@ -142,10 +142,28 @@
     <script>
         const tablePetugas = document.querySelector('#tablePetugas');
         if (tablePetugas) {
-            $('#tablePetugas').DataTable({
+            $.fn.dataTable.ext.errMode = 'none';
+            let retryPetugas = 0;
+            const dtPetugas = $('#tablePetugas').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: tablePetugas.dataset.ajaxUrl,
+                autoWidth: false,
+                ajax: {
+                    url: tablePetugas.dataset.ajaxUrl,
+                    cache: false,
+                    timeout: 15000,
+                    error: function (xhr, status) {
+                        if (xhr.status === 401 || xhr.status === 419) {
+                            window.location.reload();
+                            return;
+                        }
+                        if (status !== 'abort' && retryPetugas < 2) {
+                            retryPetugas++;
+                            setTimeout(() => dtPetugas.ajax.reload(null, false), 1500);
+                        }
+                    }
+                },
+                drawCallback: function () { retryPetugas = 0; },
                 language: {
                     processing: 'Memuat data...',
                     search: 'Cari:',

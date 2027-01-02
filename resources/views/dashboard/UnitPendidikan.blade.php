@@ -141,10 +141,28 @@
     <script>
         const tableUnits = document.querySelector('#tableUnits');
         if (tableUnits) {
-            $('#tableUnits').DataTable({
+            $.fn.dataTable.ext.errMode = 'none';
+            let retryUnits = 0;
+            const dtUnits = $('#tableUnits').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: tableUnits.dataset.ajaxUrl,
+                autoWidth: false,
+                ajax: {
+                    url: tableUnits.dataset.ajaxUrl,
+                    cache: false,
+                    timeout: 15000,
+                    error: function (xhr, status) {
+                        if (xhr.status === 401 || xhr.status === 419) {
+                            window.location.reload();
+                            return;
+                        }
+                        if (status !== 'abort' && retryUnits < 2) {
+                            retryUnits++;
+                            setTimeout(() => dtUnits.ajax.reload(null, false), 1500);
+                        }
+                    }
+                },
+                drawCallback: function () { retryUnits = 0; },
                 language: {
                     processing: 'Memuat data...',
                     search: 'Cari:',

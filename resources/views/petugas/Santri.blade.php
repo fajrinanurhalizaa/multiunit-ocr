@@ -80,10 +80,28 @@
     <script>
         const tablePetugasSantri = document.querySelector('#tablePetugasSantri');
         if (tablePetugasSantri) {
-            $('#tablePetugasSantri').DataTable({
+            $.fn.dataTable.ext.errMode = 'none';
+            let retryPetugasSantri = 0;
+            const dtPetugasSantri = $('#tablePetugasSantri').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: tablePetugasSantri.dataset.ajaxUrl,
+                autoWidth: false,
+                ajax: {
+                    url: tablePetugasSantri.dataset.ajaxUrl,
+                    cache: false,
+                    timeout: 15000,
+                    error: function (xhr, status) {
+                        if (xhr.status === 401 || xhr.status === 419) {
+                            window.location.reload();
+                            return;
+                        }
+                        if (status !== 'abort' && retryPetugasSantri < 2) {
+                            retryPetugasSantri++;
+                            setTimeout(() => dtPetugasSantri.ajax.reload(null, false), 1500);
+                        }
+                    }
+                },
+                drawCallback: function () { retryPetugasSantri = 0; },
                 language: {
                     processing: 'Memuat data...',
                     search: 'Cari:',
